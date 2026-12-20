@@ -15,8 +15,8 @@ const DEFAULT_SETTINGS: LimitlessLifelogsSettings = {
 }
 
 export default class LimitlessLifelogsPlugin extends Plugin {
-	settings: LimitlessLifelogsSettings;
-	api: LimitlessAPI;
+	settings!: LimitlessLifelogsSettings;
+	api!: LimitlessAPI;
 
 	async onload() {
 		await this.loadSettings();
@@ -296,9 +296,10 @@ class LimitlessAPI {
 
 				return response.json;
 			} catch (error) {
-				if (error.status === 429 && retries < this.maxRetries) {
+				const requestError = error as { status?: number; headers?: Record<string, string> };
+				if (requestError.status === 429 && retries < this.maxRetries) {
 					let delay = this.retryDelay * Math.pow(2, retries);
-					const retryAfter = error.headers?.['retry-after'];
+					const retryAfter = requestError.headers?.['retry-after'];
 
 					if (retryAfter) {
 						const retryAfterSeconds = parseInt(retryAfter, 10);
